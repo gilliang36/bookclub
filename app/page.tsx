@@ -10,6 +10,7 @@ export default async function Home({
 }) {
   const { voted } = await searchParams
   const [round, members] = await Promise.all([getCurrentRound(), getMembers()])
+  const hostName = members.find((m) => m.id === round?.host_member_id)?.name
 
   if (!round || round.status === 'setup') {
     return (
@@ -17,7 +18,10 @@ export default async function Home({
         <p className="text-4xl mb-3" aria-hidden>🫖</p>
         <h2 className="font-serif text-2xl text-bark">The kettle&apos;s on…</h2>
         <p className="mt-2 text-wood">
-          The host is gathering books for the next vote. Check back soon!
+          {hostName && round
+            ? `${hostName} is choosing the books for ${round.title}.`
+            : 'The next host is gathering books.'}{' '}
+          Check back soon!
         </p>
         <Link href="/history" className="btn-soft mt-5">See past picks</Link>
       </div>
@@ -31,7 +35,10 @@ export default async function Home({
   if (round.status === 'closed') {
     return (
       <div className="space-y-4">
-        <h2 className="font-serif text-2xl text-bark">{round.title}</h2>
+        <h2 className="font-serif text-2xl text-bark">
+          {round.title}
+          {hostName && <span className="text-wood text-lg"> · {hostName}&apos;s pick</span>}
+        </h2>
         <Results round={round} books={books} members={members} ballots={ballots} showBallots />
       </div>
     )
@@ -47,7 +54,9 @@ export default async function Home({
       )}
 
       <section className="card p-5 sm:p-6">
-        <p className="text-xs uppercase tracking-[.25em] text-wood/70">Now voting</p>
+        <p className="text-xs uppercase tracking-[.25em] text-wood/70">
+          Now voting{hostName ? ` · ${hostName}'s pick` : ''}
+        </p>
         <h2 className="font-serif text-3xl font-semibold text-bark">{round.title}</h2>
         {round.revote_of && (
           <p className="text-sm text-rust mt-1">Tiebreaker revote 🤝</p>

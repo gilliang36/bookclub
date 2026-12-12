@@ -8,6 +8,7 @@ export type Round = {
   title: string
   status: 'setup' | 'open' | 'closed'
   revote_of: string | null
+  host_member_id: string | null
   winner_book_id: string | null
   result: RcvResult | null
   created_at: string
@@ -81,4 +82,16 @@ export async function getBallots(roundId: string): Promise<Ballot[]> {
 /** How many books each voter ranks: 3, or fewer if the list is shorter. */
 export function picksNeeded(bookCount: number) {
   return Math.min(3, bookCount)
+}
+
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December']
+
+/** Suggested name and host for the next round: next month, next person in the rotation. */
+export function suggestNextRound(members: Member[], rounds: Round[]) {
+  const last = rounds.find((r) => !r.revote_of && r.host_member_id)
+  const lastMonth = last ? MONTHS.findIndex((m) => last.title.startsWith(m)) : -1
+  const title = MONTHS[((lastMonth >= 0 ? lastMonth : new Date().getMonth()) + 1) % 12]
+  const idx = last ? members.findIndex((m) => m.id === last.host_member_id) : -1
+  const host = members.length ? members[(idx + 1) % members.length] : null
+  return { title, hostId: host?.id ?? null }
 }

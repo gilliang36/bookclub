@@ -28,7 +28,8 @@ async function setupRound(roundId: string) {
 export async function createRound(f: FormData) {
   await requireHost()
   const title = str(f, 'title') || 'Our next read'
-  check(await getSupabaseAdmin().from('bc_rounds').insert({ title }))
+  const host_member_id = str(f, 'hostId') || null
+  check(await getSupabaseAdmin().from('bc_rounds').insert({ title, host_member_id }))
   done()
 }
 
@@ -182,6 +183,7 @@ export async function startRevote(f: FormData) {
       title: old.title.endsWith('(revote)') ? old.title : `${old.title} (revote)`,
       status: 'open',
       revote_of: old.id,
+      host_member_id: old.host_member_id,
     })
     .select()
     .single()
@@ -221,6 +223,33 @@ export async function renameMember(f: FormData) {
   const name = str(f, 'name')
   if (name) {
     check(await getSupabaseAdmin().from('bc_members').update({ name }).eq('id', str(f, 'memberId')))
+  }
+  done('/host#people')
+}
+
+export async function setRoundHost(f: FormData) {
+  await requireHost()
+  check(
+    await getSupabaseAdmin()
+      .from('bc_rounds')
+      .update({ host_member_id: str(f, 'hostId') || null })
+      .eq('id', str(f, 'roundId'))
+  )
+  done()
+}
+
+/** Swap a member with the one before them in the hosting order. */
+export async function moveMemberUp(f: FormData) {
+  await requireHost()
+  const members = await getMembers()
+  const i = members.findIndex((m) => m.id === str(f, 'memberId'))
+  if (i > 0) {
+    const order = [...members]
+    ;[order[i - 1], order[i]] = [order[i], order[i - 1]]
+    const db = getSupabaseAdmin()
+    for (const [n, m] of order.entries()) {
+      check(await db.from('bc_members').update({ sort: n + 1 }).eq('id', m.id))
+    }
   }
   done('/host#people')
 }

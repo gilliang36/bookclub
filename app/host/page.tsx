@@ -3,7 +3,7 @@ import Cover from '@/components/Cover'
 import SubmitButton from '@/components/SubmitButton'
 import Results from '@/components/Results'
 import { searchBooks, type BookHit } from '@/lib/books'
-import { getBallots, getBooks, getCurrentRound, getMembers } from '@/lib/data'
+import { getBallots, getBooks, getCurrentRound, getMembers, getRounds, suggestNextRound } from '@/lib/data'
 import { logout } from './login/actions'
 import * as A from './actions'
 
@@ -13,7 +13,9 @@ export default async function HostPage({
   searchParams: Promise<{ q?: string }>
 }) {
   const { q = '' } = await searchParams
-  const [round, members] = await Promise.all([getCurrentRound(), getMembers()])
+  const [round, members, allRounds] = await Promise.all([getCurrentRound(), getMembers(), getRounds()])
+  const next = suggestNextRound(members, allRounds)
+  const hostName = members.find((m) => m.id === round?.host_member_id)?.name
   const books = round ? await getBooks(round.id) : []
   const ballots = round ? await getBallots(round.id) : []
   const hits: BookHit[] | null = round?.status === 'setup' && q.trim() ? await searchBooks(q) : null
@@ -55,9 +57,16 @@ export default async function HostPage({
           )}
           <section className="card p-5">
             <h3 className="font-serif text-xl text-bark mb-1">Start a new round</h3>
-            <p className="text-sm text-wood mb-3">Give it a name, then add the books.</p>
+            <p className="text-sm text-wood mb-3">
+              Next up in the rotation is filled in for you. Change it if you&apos;ve swapped.
+            </p>
             <form action={A.createRound} className="flex flex-col sm:flex-row gap-2">
-              <input name="title" className="field" placeholder="e.g. February read" required />
+              <input name="title" className="field" defaultValue={next.title} required />
+              <select name="hostId" defaultValue={next.hostId ?? ''} className="field sm:w-48">
+                {members.map((m) => (
+                  <option key={m.id} value={m.id}>{m.name}&apos;s pick</option>
+                ))}
+              </select>
               <SubmitButton>Create</SubmitButton>
             </form>
           </section>
@@ -73,6 +82,17 @@ export default async function HostPage({
               <input type="hidden" name="roundId" value={round.id} />
               <input name="title" defaultValue={round.title} className="field font-serif text-xl" />
               <SubmitButton className="btn-soft btn-small">Rename</SubmitButton>
+            </form>
+            <form action={A.setRoundHost} className="flex gap-2 mt-2 items-center text-sm">
+              <input type="hidden" name="roundId" value={round.id} />
+              <span className="text-wood">Choosing the books:</span>
+              <select name="hostId" defaultValue={round.host_member_id ?? ''} className="field !w-auto !py-1">
+                <option value="">—</option>
+                {members.map((m) => (
+                  <option key={m.id} value={m.id}>{m.name}</option>
+                ))}
+              </select>
+              <SubmitButton className="btn-soft btn-small">Save</SubmitButton>
             </form>
 
             <form method="get" className="flex flex-col sm:flex-row gap-2 mt-5">
@@ -207,7 +227,10 @@ export default async function HostPage({
         <section className="card p-5 space-y-4">
           <div>
             <p className="text-xs uppercase tracking-[.25em] text-wood/70">Voting is open</p>
-            <h3 className="font-serif text-2xl text-bark">{round.title}</h3>
+            <h3 className="font-serif text-2xl text-bark">
+              {round.title}
+              {hostName && <span className="text-wood text-lg"> · {hostName}&apos;s pick</span>}
+            </h3>
             <p className="text-sm text-wood mt-1">
               Send everyone the site link. Results show once all {members.length} have voted.
             </p>
@@ -244,10 +267,16 @@ export default async function HostPage({
 
       {/* ---------- People ---------- */}
       <section id="people" className="card p-5">
-        <h3 className="font-serif text-xl text-bark mb-3">Book club members</h3>
+        <h3 className="font-serif text-xl text-bark">Members &amp; hosting order</h3>
+        <p className="text-sm text-wood mb-3">Each month the next person down picks the books.</p>
         <ul className="space-y-2">
-          {members.map((m) => (
+          {members.map((m, i) => (
             <li key={m.id} className="flex gap-2 items-center">
+              <span className="w-5 text-wood/70 text-sm">{i + 1}.</span>
+              <form action={A.moveMemberUp}>
+                <input type="hidden" name="memberId" value={m.id} />
+                <button disabled={i === 0} className="text-wood disabled:opacity-20" title="Move up" aria-label={`Move ${m.name} up`}>↑</button>
+              </form>
               <form action={A.renameMember} className="flex gap-2 flex-1">
                 <input type="hidden" name="memberId" value={m.id} />
                 <input name="name" defaultValue={m.name} className="field" />

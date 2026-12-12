@@ -19,7 +19,14 @@ export default async function RoundResults({
   return (
     <div className="space-y-4">
       <Link href="/history" className="text-sm text-wood hover:text-rust">← past picks</Link>
-      <h2 className="font-serif text-2xl text-bark">{round.title}</h2>
+      <h2 className="font-serif text-2xl text-bark">
+        {round.title}
+        {members.find((m) => m.id === round.host_member_id) && (
+          <span className="text-wood text-lg">
+            {' '}· {members.find((m) => m.id === round.host_member_id)!.name}&apos;s pick
+          </span>
+        )}
+      </h2>
       <Results round={round} books={books} members={members} ballots={ballots} showBallots />
     </div>
   )

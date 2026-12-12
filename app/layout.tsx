@@ -33,7 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main className="flex-1 max-w-3xl w-full mx-auto px-4 py-6">{children}</main>
         <footer className="text-center text-xs text-wood/60 py-6">
           🕯️ curled up with a good book ·{' '}
-          <Link href="/host" className="underline-offset-2 hover:underline">host</Link>
+          <Link href="/host" className="underline-offset-2 hover:underline">host corner</Link>
         </footer>
       </body>
     </html>

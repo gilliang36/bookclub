@@ -11,6 +11,7 @@ create extension if not exists pgcrypto;
 create table if not exists bc_members (
   id uuid primary key default gen_random_uuid(),
   name text not null,
+  -- hosting rotation order: 1 hosts, then 2, ... then back to 1
   sort int not null default 0,
   created_at timestamptz not null default now()
 );
@@ -21,6 +22,8 @@ create table if not exists bc_rounds (
   -- setup: host is adding books; open: voting; closed: counted
   status text not null default 'setup' check (status in ('setup', 'open', 'closed')),
   revote_of uuid references bc_rounds(id) on delete set null,
+  -- whose month it is: they choose the book options
+  host_member_id uuid references bc_members(id) on delete set null,
   winner_book_id uuid,
   result jsonb,
   created_at timestamptz not null default now(),
@@ -57,5 +60,5 @@ alter table bc_books enable row level security;
 alter table bc_ballots enable row level security;
 
 insert into bc_members (name, sort)
-select * from (values ('Andra', 1), ('Kelsey', 2), ('Gillian', 3), ('Baker', 4)) as v(name, sort)
+select * from (values ('Baker', 1), ('Andra', 2), ('Gillian', 3), ('Kelsey', 4)) as v(name, sort)
 where not exists (select 1 from bc_members);
