@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import Cover from '@/components/Cover'
 import Synopsis from '@/components/Synopsis'
+import GoodreadsLink from '@/components/GoodreadsLink'
 import type { Book } from '@/lib/data'
 import { submitBallot } from '../actions'
 
@@ -77,6 +78,7 @@ export default function Ballot({
                 </button>
                 <div className="mt-3">
                   <Synopsis text={b.synopsis} />
+                  <div className="mt-2"><GoodreadsLink title={b.title} author={b.author} /></div>
                 </div>
               </div>
             </li>

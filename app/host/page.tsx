@@ -123,6 +123,9 @@ export default async function HostPage({
                             {h.author ?? 'Unknown author'}
                             {h.year ? ` · ${h.year}` : ''}
                           </p>
+                          <p className="text-xs text-ink/70 line-clamp-2 mt-0.5">
+                            {h.synopsis ?? <em>No summary. You can add one after.</em>}
+                          </p>
                         </div>
                         <form action={A.addFoundBook}>
                           <input type="hidden" name="roundId" value={round.id} />
@@ -131,6 +134,7 @@ export default async function HostPage({
                           <input type="hidden" name="author" value={h.author ?? ''} />
                           <input type="hidden" name="year" value={h.year ?? ''} />
                           <input type="hidden" name="coverUrl" value={h.coverUrl ?? ''} />
+                          <input type="hidden" name="synopsis" value={h.synopsis ?? ''} />
                           <SubmitButton className="btn-soft btn-small" pendingText="Adding…">
                             + Add
                           </SubmitButton>

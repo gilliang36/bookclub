@@ -1,5 +1,6 @@
 import Cover from './Cover'
 import Synopsis from './Synopsis'
+import GoodreadsLink from './GoodreadsLink'
 import type { Book } from '@/lib/data'
 
 export default function BookList({ books }: { books: Book[] }) {
@@ -15,6 +16,7 @@ export default function BookList({ books }: { books: Book[] }) {
               {b.year ? ` · ${b.year}` : ''}
             </p>
             <Synopsis text={b.synopsis} />
+            <div className="mt-2"><GoodreadsLink title={b.title} author={b.author} /></div>
           </div>
         </li>
       ))}

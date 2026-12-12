@@ -1,5 +1,6 @@
 import Cover from './Cover'
 import Synopsis from './Synopsis'
+import GoodreadsLink from './GoodreadsLink'
 import type { Book, Member, Round, Ballot } from '@/lib/data'
 
 const ORD = ['1st', '2nd', '3rd']
@@ -33,6 +34,7 @@ export default function Results({
               <h2 className="font-serif text-3xl font-semibold text-bark">{winner.title}</h2>
               {winner.author && <p className="text-wood mb-3">by {winner.author}</p>}
               <Synopsis text={winner.synopsis} />
+              <div className="mt-2"><GoodreadsLink title={winner.title} author={winner.author} /></div>
             </div>
           </div>
           <p className="mt-5 text-2xl" aria-hidden>📚 ☕ 🍂</p>

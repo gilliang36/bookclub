@@ -1,9 +1,8 @@
 import 'server-only'
 
 /**
- * Book lookups. Open Library is tried first (free, no key, big covers);
- * Google Books is the backup, and also fills in a synopsis when Open
- * Library doesn't have one.
+ * Book lookups. Google Books is the main source (set GOOGLE_BOOKS_API_KEY so
+ * the free daily allowance is ours alone). Open Library is the backup.
  */
 
 export type BookHit = {
@@ -12,6 +11,7 @@ export type BookHit = {
   author: string | null
   year: number | null
   coverUrl: string | null
+  synopsis?: string | null
 }
 
 const UA = { 'User-Agent': 'BookClubVoting/1.0' }
@@ -35,14 +35,15 @@ function googleUrl(q: string, extra = '') {
   const key = process.env.GOOGLE_BOOKS_API_KEY
   return (
     `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}` +
-    `&printType=books&maxResults=8${extra}${key ? `&key=${key}` : ''}`
+    `&printType=books&maxResults=20&langRestrict=en${extra}${key ? `&key=${key}` : ''}`
   )
 }
 
 function googleCover(info: any): string | null {
   const link = info?.imageLinks?.thumbnail || info?.imageLinks?.smallThumbnail
   if (!link) return null
-  return String(link).replace('http://', 'https://').replace('&edge=curl', '')
+  // Ask for a bigger image than the default thumbnail.
+  return String(link).replace('http://', 'https://').replace('&edge=curl', '') + '&fife=w480'
 }
 
 export function cleanText(raw: unknown, max = 1800): string | null {
@@ -96,6 +97,7 @@ async function searchGoogle(q: string): Promise<BookHit[]> {
       author: v.authors?.slice(0, 2).join(', ') ?? null,
       year: Number.isFinite(year) ? year : null,
       coverUrl: googleCover(v),
+      synopsis: cleanText(v.description),
     }
   })
 }
@@ -103,9 +105,19 @@ async function searchGoogle(q: string): Promise<BookHit[]> {
 export async function searchBooks(q: string): Promise<BookHit[]> {
   const query = q.trim()
   if (!query) return []
-  const ol = await searchOpenLibrary(query)
-  if (ol.length) return ol
-  return searchGoogle(query)
+  const google = await searchGoogle(query)
+  const hits = google.length ? google : await searchOpenLibrary(query)
+  // Google lists many editions of the same book; keep the best one of each,
+  // preferring editions that have a cover and a summary.
+  const score = (h: BookHit) => (h.coverUrl ? 2 : 0) + (h.synopsis ? 1 : 0)
+  const best = new Map<string, BookHit>()
+  for (const h of hits) {
+    if (!h.title) continue
+    const key = `${h.title}|${h.author ?? ''}`.toLowerCase().replace(/[^a-z0-9|]/g, '')
+    const prev = best.get(key)
+    if (!prev || score(h) > score(prev)) best.set(key, h)
+  }
+  return Array.from(best.values())
 }
 
 async function googleDetails(sourceId: string, title: string, author: string | null) {
@@ -133,12 +145,13 @@ export async function bookDetails(hit: BookHit): Promise<{
   synopsis: string | null
   coverUrl: string | null
 }> {
-  let synopsis: string | null = null
+  let synopsis: string | null = hit.synopsis ?? null
   let coverUrl = hit.coverUrl
+  if (synopsis && coverUrl) return { synopsis, coverUrl }
 
   if (hit.sourceId.startsWith('ol:/works/')) {
     const work = await getJson(`https://openlibrary.org${hit.sourceId.slice(3)}.json`)
-    synopsis = cleanText(work?.description)
+    synopsis = synopsis ?? cleanText(work?.description)
     if (!coverUrl && work?.covers?.[0] > 0) {
       coverUrl = `https://covers.openlibrary.org/b/id/${work.covers[0]}-L.jpg`
     }
@@ -152,3 +165,4 @@ export async function bookDetails(hit: BookHit): Promise<{
 
   return { synopsis, coverUrl }
 }
+

@@ -63,6 +63,7 @@ export async function addFoundBook(f: FormData) {
     author: str(f, 'author') || null,
     year: parseInt(str(f, 'year'), 10) || null,
     coverUrl: str(f, 'coverUrl') || null,
+    synopsis: str(f, 'synopsis') || null,
   }
   const { synopsis, coverUrl } = await bookDetails(hit)
   check(
