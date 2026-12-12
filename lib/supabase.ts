@@ -41,7 +41,8 @@ async function fetchWithRetry(
 export function getSupabaseAdmin(): SupabaseClient {
   if (client) return client
 
-  const url = process.env.SUPABASE_URL
+  // The project address isn't secret, so it has a built-in default.
+  const url = process.env.SUPABASE_URL || 'https://wlgfbkgchsirqwjylrmq.supabase.co'
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
   if (!url || !serviceRoleKey) {

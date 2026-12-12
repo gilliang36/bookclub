@@ -10,9 +10,14 @@ export const HOST_COOKIE_NAME = 'bookclub_host'
  * executes in the edge runtime and doesn't have Node's crypto module.
  */
 async function getKey(): Promise<CryptoKey> {
-  const secret = process.env.HOST_SESSION_SECRET
-  if (!secret) {
-    throw new Error('HOST_SESSION_SECRET environment variable is not set.')
+  // HOST_SESSION_SECRET is optional: without it, the login cookie is signed
+  // with the database key plus the PIN, both secret already. Changing the PIN
+  // then logs everyone out, which is what you'd want anyway.
+  const secret =
+    process.env.HOST_SESSION_SECRET ||
+    `${process.env.SUPABASE_SERVICE_ROLE_KEY ?? ''}|${process.env.HOST_PIN ?? ''}`
+  if (secret.length < 20) {
+    throw new Error('Set SUPABASE_SERVICE_ROLE_KEY and HOST_PIN in Vercel.')
   }
   return crypto.subtle.importKey(
     'raw',
