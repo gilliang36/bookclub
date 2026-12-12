@@ -1,0 +1,26 @@
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import Results from '@/components/Results'
+import { getBallots, getBooks, getMembers, getRound } from '@/lib/data'
+
+export default async function RoundResults({
+  params,
+}: {
+  params: Promise<{ roundId: string }>
+}) {
+  const { roundId } = await params
+  const round = await getRound(roundId)
+  if (!round || round.status !== 'closed') notFound()
+  const [books, ballots, members] = await Promise.all([
+    getBooks(round.id),
+    getBallots(round.id),
+    getMembers(),
+  ])
+  return (
+    <div className="space-y-4">
+      <Link href="/history" className="text-sm text-wood hover:text-rust">← past picks</Link>
+      <h2 className="font-serif text-2xl text-bark">{round.title}</h2>
+      <Results round={round} books={books} members={members} ballots={ballots} showBallots />
+    </div>
+  )
+}

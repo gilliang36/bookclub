@@ -1,0 +1,52 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  background-color: #f6ecdc;
+  /* soft paper speckle + warm lamp glow */
+  background-image:
+    radial-gradient(ellipse at top, rgba(255, 214, 150, 0.35), transparent 60%),
+    radial-gradient(rgba(107, 66, 38, 0.06) 1px, transparent 1px);
+  background-size: 100% 100%, 18px 18px;
+}
+
+/* A little shelf of book spines along the top of the page */
+.shelf {
+  height: 30px;
+  background: repeating-linear-gradient(
+    to right,
+    #b5562f 0 14px, #4a2e1c 14px 16px,
+    #7d8f69 16px 25px, #4a2e1c 25px 27px,
+    #d9a441 27px 43px, #4a2e1c 43px 45px,
+    #8a5a3b 45px 53px, #4a2e1c 53px 55px,
+    #c98579 55px 67px, #4a2e1c 67px 69px,
+    #3b5b6b 69px 80px, #4a2e1c 80px 82px
+  );
+  border-bottom: 7px solid #4a2e1c;
+}
+
+.card {
+  @apply bg-paper rounded-2xl shadow-card border border-[#e6d5b8];
+}
+
+.btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 font-semibold transition active:scale-[.98] disabled:opacity-50 disabled:pointer-events-none;
+}
+.btn-primary {
+  @apply btn bg-rust text-paper hover:bg-[#9e4826] shadow-sm;
+}
+.btn-soft {
+  @apply btn bg-cream text-bark hover:bg-[#ead9bd] border border-[#e0cba8];
+}
+.btn-small {
+  @apply px-3 py-1.5 text-sm;
+}
+
+.field {
+  @apply w-full rounded-xl border border-[#dcc7a3] bg-white/70 px-3 py-2 text-ink placeholder:text-[#a98c6c] focus:outline-none focus:ring-2 focus:ring-honey/60;
+}
+
+.cover-fallback {
+  background: repeating-linear-gradient(45deg, #b5562f 0 10px, #a64d29 10px 20px);
+}

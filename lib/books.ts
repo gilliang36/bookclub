@@ -1,0 +1,154 @@
+import 'server-only'
+
+/**
+ * Book lookups. Open Library is tried first (free, no key, big covers);
+ * Google Books is the backup, and also fills in a synopsis when Open
+ * Library doesn't have one.
+ */
+
+export type BookHit = {
+  sourceId: string
+  title: string
+  author: string | null
+  year: number | null
+  coverUrl: string | null
+}
+
+const UA = { 'User-Agent': 'BookClubVoting/1.0' }
+const TIMEOUT = 8000
+
+async function getJson(url: string): Promise<any | null> {
+  try {
+    const res = await fetch(url, {
+      headers: UA,
+      signal: AbortSignal.timeout(TIMEOUT),
+      cache: 'no-store',
+    })
+    if (!res.ok) return null
+    return await res.json()
+  } catch {
+    return null
+  }
+}
+
+function googleUrl(q: string, extra = '') {
+  const key = process.env.GOOGLE_BOOKS_API_KEY
+  return (
+    `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}` +
+    `&printType=books&maxResults=8${extra}${key ? `&key=${key}` : ''}`
+  )
+}
+
+function googleCover(info: any): string | null {
+  const link = info?.imageLinks?.thumbnail || info?.imageLinks?.smallThumbnail
+  if (!link) return null
+  return String(link).replace('http://', 'https://').replace('&edge=curl', '')
+}
+
+export function cleanText(raw: unknown, max = 1800): string | null {
+  let text = typeof raw === 'string' ? raw : (raw as any)?.value
+  if (!text || typeof text !== 'string') return null
+  text = text
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/p>/gi, '\n\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&amp;/g, '&')
+    // Open Library descriptions often end with a links/source section.
+    .replace(/\n-{3,}[\s\S]*$/, '')
+    .replace(/\(\[source\]\[\d+\]\)/gi, '')
+    .replace(/\[(.*?)\]\[\d+\]/g, '$1')
+    .replace(/\n\s*\[\d+\]:.*$/gm, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+  if (!text) return null
+  if (text.length > max) text = text.slice(0, max).replace(/\s+\S*$/, '') + '…'
+  return text
+}
+
+async function searchOpenLibrary(q: string): Promise<BookHit[]> {
+  const data = await getJson(
+    `https://openlibrary.org/search.json?q=${encodeURIComponent(q)}` +
+      `&fields=key,title,author_name,cover_i,first_publish_year&limit=8`
+  )
+  if (!data?.docs) return []
+  return data.docs.map((d: any) => ({
+    sourceId: `ol:${d.key}`,
+    title: d.title,
+    author: d.author_name?.slice(0, 2).join(', ') ?? null,
+    year: d.first_publish_year ?? null,
+    coverUrl: d.cover_i
+      ? `https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg`
+      : null,
+  }))
+}
+
+async function searchGoogle(q: string): Promise<BookHit[]> {
+  const data = await getJson(googleUrl(q))
+  if (!data?.items) return []
+  return data.items.map((item: any) => {
+    const v = item.volumeInfo ?? {}
+    const year = parseInt(String(v.publishedDate ?? '').slice(0, 4), 10)
+    return {
+      sourceId: `gb:${item.id}`,
+      title: v.subtitle ? `${v.title}: ${v.subtitle}` : v.title,
+      author: v.authors?.slice(0, 2).join(', ') ?? null,
+      year: Number.isFinite(year) ? year : null,
+      coverUrl: googleCover(v),
+    }
+  })
+}
+
+export async function searchBooks(q: string): Promise<BookHit[]> {
+  const query = q.trim()
+  if (!query) return []
+  const ol = await searchOpenLibrary(query)
+  if (ol.length) return ol
+  return searchGoogle(query)
+}
+
+async function googleDetails(sourceId: string, title: string, author: string | null) {
+  if (sourceId.startsWith('gb:')) {
+    const key = process.env.GOOGLE_BOOKS_API_KEY
+    const data = await getJson(
+      `https://www.googleapis.com/books/v1/volumes/${encodeURIComponent(
+        sourceId.slice(3)
+      )}${key ? `?key=${key}` : ''}`
+    )
+    const v = data?.volumeInfo
+    if (v) return { synopsis: cleanText(v.description), cover: googleCover(v) }
+  }
+  const q = `intitle:${title}${author ? ` inauthor:${author.split(',')[0]}` : ''}`
+  const data = await getJson(googleUrl(q))
+  for (const item of data?.items ?? []) {
+    const text = cleanText(item.volumeInfo?.description)
+    if (text) return { synopsis: text, cover: googleCover(item.volumeInfo) }
+  }
+  return { synopsis: null, cover: null }
+}
+
+/** Fetch a synopsis (and a cover, if we don't have one) for a chosen book. */
+export async function bookDetails(hit: BookHit): Promise<{
+  synopsis: string | null
+  coverUrl: string | null
+}> {
+  let synopsis: string | null = null
+  let coverUrl = hit.coverUrl
+
+  if (hit.sourceId.startsWith('ol:/works/')) {
+    const work = await getJson(`https://openlibrary.org${hit.sourceId.slice(3)}.json`)
+    synopsis = cleanText(work?.description)
+    if (!coverUrl && work?.covers?.[0] > 0) {
+      coverUrl = `https://covers.openlibrary.org/b/id/${work.covers[0]}-L.jpg`
+    }
+  }
+
+  if (!synopsis || !coverUrl) {
+    const g = await googleDetails(hit.sourceId, hit.title, hit.author)
+    synopsis = synopsis ?? g.synopsis
+    coverUrl = coverUrl ?? g.cover
+  }
+
+  return { synopsis, coverUrl }
+}
