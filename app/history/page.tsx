@@ -3,7 +3,8 @@ import Cover from '@/components/Cover'
 import { getBooksByIds, getRounds } from '@/lib/data'
 
 export default async function History() {
-  const rounds = (await getRounds()).filter((r) => r.status === 'closed')
+  // Only rounds that picked a book; tied rounds that went to a revote are left out.
+  const rounds = (await getRounds()).filter((r) => r.status === 'closed' && r.winner_book_id)
   const winners = await getBooksByIds(
     rounds.map((r) => r.winner_book_id).filter(Boolean) as string[]
   )
