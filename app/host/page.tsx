@@ -46,11 +46,30 @@ export default async function HostPage({
             <section className="space-y-3">
               <h3 className="font-serif text-xl text-bark">Last round: {round.title}</h3>
               {round.result?.tied?.length && !round.winner_book_id ? (
-                <form action={A.startRevote} className="card p-5 flex flex-wrap items-center gap-3 justify-between">
-                  <input type="hidden" name="roundId" value={round.id} />
-                  <p>It&apos;s a tie. Start a revote with just the tied books?</p>
-                  <SubmitButton pendingText="Starting…">Start revote 🤝</SubmitButton>
-                </form>
+                round.revote_of ? (
+                  <div className="card p-5">
+                    <p className="mb-3">
+                      Still tied after the revote! Decide together, then tap the winner:
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {round.result.tied.map((id) => (
+                        <form key={id} action={A.pickWinner}>
+                          <input type="hidden" name="roundId" value={round.id} />
+                          <input type="hidden" name="bookId" value={id} />
+                          <SubmitButton className="btn-soft">
+                            {books.find((b) => b.id === id)?.title ?? 'This one'}
+                          </SubmitButton>
+                        </form>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <form action={A.startRevote} className="card p-5 flex flex-wrap items-center gap-3 justify-between">
+                    <input type="hidden" name="roundId" value={round.id} />
+                    <p>It&apos;s a tie. Start a revote with just the tied books?</p>
+                    <SubmitButton pendingText="Starting…">Start revote 🤝</SubmitButton>
+                  </form>
+                )
               ) : null}
               <Results round={round} books={books} members={members} ballots={ballots} />
               <form action={A.reopenRound} className="text-right">

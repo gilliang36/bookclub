@@ -27,7 +27,8 @@ export async function closeRound(roundId: string) {
     .eq('id', roundId)
   if (error) throw new Error(error.message)
 
-  if (!result.winner && result.tied.length >= 2) await startRevote(roundId)
+  const round = await getRound(roundId)
+  if (!result.winner && result.tied.length >= 2 && !round?.revote_of) await startRevote(roundId)
 }
 
 /** Open a new round with just the tied books from a closed round. */
@@ -43,7 +44,7 @@ export async function startRevote(roundId: string) {
   const { data: round, error } = await db
     .from('bc_rounds')
     .insert({
-      title: old.title.endsWith('(revote)') ? old.title : `${old.title} (revote)`,
+      title: old.title,
       status: 'open',
       revote_of: old.id,
       host_member_id: old.host_member_id,

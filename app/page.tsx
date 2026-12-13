@@ -1,7 +1,16 @@
 import Link from 'next/link'
 import BookList from '@/components/BookList'
 import Results from '@/components/Results'
-import { getBallots, getBooks, getCurrentRound, getMembers } from '@/lib/data'
+import ComingUp from '@/components/ComingUp'
+import {
+  getBallots,
+  getBooks,
+  getBooksByIds,
+  getCurrentRound,
+  getMembers,
+  getRounds,
+  getUpcomingMeetings,
+} from '@/lib/data'
 
 export default async function Home({
   searchParams,
@@ -11,9 +20,17 @@ export default async function Home({
   const { voted } = await searchParams
   const [round, members] = await Promise.all([getCurrentRound(), getMembers()])
   const hostName = members.find((m) => m.id === round?.host_member_id)?.name
+  const [meetings, rounds] = await Promise.all([getUpcomingMeetings(), getRounds()])
+  const winners = await getBooksByIds(
+    rounds.map((r) => r.winner_book_id).filter(Boolean) as string[]
+  )
+  const comingUp = (
+    <ComingUp meetings={meetings} rounds={rounds} members={members} winners={winners} />
+  )
 
   if (!round || round.status === 'setup') {
     return (
+      <div className="space-y-8">
       <div className="card p-8 text-center">
         <p className="text-4xl mb-3" aria-hidden>🫖</p>
         <h2 className="font-serif text-2xl text-bark">The kettle&apos;s on…</h2>
@@ -24,6 +41,8 @@ export default async function Home({
           Check back soon!
         </p>
         <Link href="/history" className="btn-soft mt-5">See past picks</Link>
+      </div>
+      {comingUp}
       </div>
     )
   }
@@ -40,6 +59,7 @@ export default async function Home({
           {hostName && <span className="text-wood text-lg"> · {hostName}&apos;s pick</span>}
         </h2>
         <Results round={round} books={books} members={members} ballots={ballots} />
+        <div className="pt-4">{comingUp}</div>
       </div>
     )
   }
@@ -88,6 +108,8 @@ export default async function Home({
           {votedCount} of {members.length} votes in. Results appear when everyone has voted.
         </p>
       </section>
+
+      {comingUp}
 
       <section>
         <h2 className="font-serif text-2xl text-bark mb-3">This round&apos;s books</h2>

@@ -177,6 +177,24 @@ export async function startRevote(f: FormData) {
   done()
 }
 
+/** After a revote that's still tied, the club settles it and the host records it. */
+export async function pickWinner(f: FormData) {
+  await requireHost()
+  const round = await getRound(str(f, 'roundId'))
+  const bookId = str(f, 'bookId')
+  if (!round?.result || !round.result.tied.includes(bookId)) throw new Error('Not one of the tied books.')
+  check(
+    await getSupabaseAdmin()
+      .from('bc_rounds')
+      .update({
+        winner_book_id: bookId,
+        result: { ...round.result, winner: bookId, tied: [], tiebreak: 'the club picked it together' },
+      })
+      .eq('id', round.id)
+  )
+  done()
+}
+
 export async function addMember(f: FormData) {
   await requireHost()
   const name = str(f, 'name')

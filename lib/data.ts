@@ -96,3 +96,24 @@ export function suggestNextRound(members: Member[], rounds: Round[]) {
   const host = members.length ? members[(idx + 1) % members.length] : null
   return { title, hostId: host?.id ?? null }
 }
+
+export type Meeting = {
+  id: string
+  starts_at: string
+  host_name: string | null
+  location: string | null
+}
+
+/** The next few book club meetings. */
+export async function getUpcomingMeetings(limit = 4): Promise<Meeting[]> {
+  const db = getSupabaseAdmin()
+  const since = new Date(Date.now() - 6 * 3600 * 1000).toISOString()
+  const res = await db
+    .from('bc_meetings')
+    .select('id, starts_at, host_name, location')
+    .gte('starts_at', since)
+    .order('starts_at')
+    .limit(limit)
+  // The meetings list is a nice-to-have: never break the page over it.
+  return res.error ? [] : (res.data as Meeting[])
+}

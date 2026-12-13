@@ -66,3 +66,14 @@ where not exists (select 1 from bc_members);
 
 -- Added later: an exact ID number, so Goodreads links open the right book.
 alter table bc_books add column if not exists isbn text;
+
+-- Upcoming meetings, copied in from the club's Google Calendar.
+create table if not exists bc_meetings (
+  id uuid primary key default gen_random_uuid(),
+  starts_at timestamptz not null,
+  host_name text,
+  location text,
+  calendar_event_id text unique,
+  updated_at timestamptz not null default now()
+);
+alter table bc_meetings enable row level security;
