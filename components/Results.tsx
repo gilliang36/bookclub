@@ -44,7 +44,7 @@ export default function Results({
           <p className="mt-2">
             {tied.map((b) => b.title).join(' & ')} finished neck and neck.
           </p>
-          <p className="text-sm text-wood mt-1">A revote with just these books is coming up.</p>
+          <p className="text-sm text-wood mt-1">A quick revote with just these books is open now. Head to the Vote page!</p>
         </section>
       ) : (
         <section className="card p-6 text-center">

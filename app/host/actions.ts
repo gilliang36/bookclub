@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { getSupabaseAdmin } from '@/lib/supabase'
 import { requireHost } from '@/lib/hostGuard'
 import { bookDetails, cleanText } from '@/lib/books'
-import { closeRound } from '@/lib/closeRound'
+import { closeRound, startRevote as startRevoteFor } from '@/lib/closeRound'
 import { getBallots, getBooks, getMembers, getRound } from '@/lib/data'
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? '').trim()
@@ -173,39 +173,7 @@ export async function reopenRound(f: FormData) {
 
 export async function startRevote(f: FormData) {
   await requireHost()
-  const db = getSupabaseAdmin()
-  const old = await getRound(str(f, 'roundId'))
-  const tied = old?.result?.tied ?? []
-  if (!old || old.winner_book_id || tied.length < 2) throw new Error('No tie to revote.')
-
-  const { data: round, error } = await db
-    .from('bc_rounds')
-    .insert({
-      title: old.title.endsWith('(revote)') ? old.title : `${old.title} (revote)`,
-      status: 'open',
-      revote_of: old.id,
-      host_member_id: old.host_member_id,
-    })
-    .select()
-    .single()
-  if (error) throw new Error(error.message)
-
-  const books = (await getBooks(old.id)).filter((b) => tied.includes(b.id))
-  check(
-    await db.from('bc_books').insert(
-      books.map((b, i) => ({
-        round_id: round.id,
-        title: b.title,
-        author: b.author,
-        year: b.year,
-        cover_url: b.cover_url,
-        synopsis: b.synopsis,
-        source_id: b.source_id,
-        isbn: b.isbn,
-        sort: i + 1,
-      }))
-    )
-  )
+  await startRevoteFor(str(f, 'roundId'))
   done()
 }
 
