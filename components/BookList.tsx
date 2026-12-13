@@ -16,7 +16,7 @@ export default function BookList({ books }: { books: Book[] }) {
               {b.year ? ` · ${b.year}` : ''}
             </p>
             <Synopsis text={b.synopsis} />
-            <div className="mt-2"><GoodreadsLink title={b.title} author={b.author} /></div>
+            <div className="mt-2"><GoodreadsLink bookId={b.id} /></div>
           </div>
         </li>
       ))}

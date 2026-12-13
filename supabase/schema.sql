@@ -39,6 +39,7 @@ create table if not exists bc_books (
   cover_url text,
   synopsis text,
   source_id text,
+  isbn text,
   sort int not null default 0,
   created_at timestamptz not null default now()
 );
@@ -62,3 +63,6 @@ alter table bc_ballots enable row level security;
 insert into bc_members (name, sort)
 select * from (values ('Baker', 1), ('Andra', 2), ('Gillian', 3), ('Kelsey', 4)) as v(name, sort)
 where not exists (select 1 from bc_members);
+
+-- Added later: an exact ID number, so Goodreads links open the right book.
+alter table bc_books add column if not exists isbn text;

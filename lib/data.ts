@@ -23,6 +23,7 @@ export type Book = {
   cover_url: string | null
   synopsis: string | null
   source_id: string | null
+  isbn: string | null
   sort: number
 }
 export type Ballot = {

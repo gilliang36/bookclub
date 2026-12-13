@@ -166,3 +166,51 @@ export async function bookDetails(hit: BookHit): Promise<{
   return { synopsis, coverUrl }
 }
 
+
+function pickIsbn(list: unknown): string | null {
+  if (!Array.isArray(list)) return null
+  const clean = list.map((x) => String(x).replace(/[^0-9X]/gi, ''))
+  return clean.find((x) => x.length === 13) ?? clean.find((x) => x.length === 10) ?? null
+}
+
+/**
+ * Find an ISBN for a book so Goodreads links go straight to the right page
+ * (a plain Goodreads search sometimes lands on a study guide instead).
+ */
+export async function findIsbn(book: {
+  title: string
+  author: string | null
+  source_id: string | null
+}): Promise<string | null> {
+  const src = book.source_id ?? ''
+  if (src.startsWith('ol:/works/')) {
+    const eds = await getJson(`https://openlibrary.org${src.slice(3)}/editions.json?limit=50`)
+    for (const e of eds?.entries ?? []) {
+      const isbn = pickIsbn(e.isbn_13) ?? pickIsbn(e.isbn_10)
+      if (isbn) return isbn
+    }
+  }
+  if (src.startsWith('gb:')) {
+    const data = await getJson(googleUrl(`id:${src.slice(3)}`))
+    const ids = data?.items?.[0]?.volumeInfo?.industryIdentifiers ?? []
+    const isbn = pickIsbn(ids.map((i: any) => i.identifier))
+    if (isbn) return isbn
+  }
+  const author = book.author?.split(',')[0] ?? ''
+  const ol = await getJson(
+    `https://openlibrary.org/search.json?title=${encodeURIComponent(book.title)}` +
+      `&author=${encodeURIComponent(author)}&fields=isbn&limit=1`
+  )
+  const fromOl = pickIsbn(ol?.docs?.[0]?.isbn)
+  if (fromOl) return fromOl
+  const g = await getJson(
+    googleUrl(`intitle:${book.title}${author ? ` inauthor:${author}` : ''}`)
+  )
+  for (const item of g?.items ?? []) {
+    const isbn = pickIsbn(
+      (item.volumeInfo?.industryIdentifiers ?? []).map((i: any) => i.identifier)
+    )
+    if (isbn) return isbn
+  }
+  return null
+}

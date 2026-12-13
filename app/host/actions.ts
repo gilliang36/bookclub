@@ -201,6 +201,7 @@ export async function startRevote(f: FormData) {
         cover_url: b.cover_url,
         synopsis: b.synopsis,
         source_id: b.source_id,
+        isbn: b.isbn,
         sort: i + 1,
       }))
     )

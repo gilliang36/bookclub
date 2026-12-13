@@ -78,7 +78,7 @@ export default function Ballot({
                 </button>
                 <div className="mt-3">
                   <Synopsis text={b.synopsis} />
-                  <div className="mt-2"><GoodreadsLink title={b.title} author={b.author} /></div>
+                  <div className="mt-2"><GoodreadsLink bookId={b.id} /></div>
                 </div>
               </div>
             </li>
