@@ -18,8 +18,9 @@ export default function HostCorner({
   // The host page has its own header, and the ballot has a bar along the bottom.
   if (path.startsWith('/host') || path.startsWith('/vote')) return null
 
+
   return (
-    <div className="fixed bottom-3 right-3 z-20 flex items-end gap-2">
+    <div className="flex justify-center items-end gap-2 px-4 pt-4 sm:fixed sm:bottom-3 sm:right-3 sm:z-20 sm:p-0 sm:justify-end">
       {open && (
         <div className="relative max-w-[230px] rounded-2xl rounded-br-sm bg-paper border border-[#e0cba8] shadow-card p-4 text-sm animate-[fadeIn_.2s_ease-out]">
           <button

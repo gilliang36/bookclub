@@ -44,10 +44,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </nav>
         </header>
         <main className="flex-1 max-w-3xl w-full mx-auto px-4 py-6">{children}</main>
-        <footer className="text-center text-xs text-wood/60 py-6 pb-28">
+        <HostCorner hostName={host.name} month={host.month} />
+        <footer className="text-center text-xs text-wood/60 py-6 sm:pb-28">
           🕯️ curled up with a good book
         </footer>
-        <HostCorner hostName={host.name} month={host.month} />
       </body>
     </html>
   )

@@ -86,7 +86,8 @@ export default function Ballot({
         })}
       </ul>
 
-      <div className="fixed bottom-0 inset-x-0 z-10 bg-paper/95 backdrop-blur border-t border-[#e0cba8] shadow-[0_-6px_20px_-10px_rgba(74,46,28,.35)]">
+      <div style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+        className="fixed bottom-0 inset-x-0 z-10 bg-paper/95 backdrop-blur border-t border-[#e0cba8] shadow-[0_-6px_20px_-10px_rgba(74,46,28,.35)]">
         <div className="max-w-3xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3">
           <ol className="flex-1 grid grid-cols-3 gap-2">
             {Array.from({ length: needed }).map((_, i) => {
@@ -110,7 +111,11 @@ export default function Ballot({
             disabled={picks.length !== needed || pending}
             className="btn-primary"
           >
-            {pending ? 'Saving…' : 'Cast my vote 🗳️'}
+            {pending
+              ? 'Saving…'
+              : picks.length < needed
+              ? `Pick ${needed - picks.length} more`
+              : 'Cast my vote 🗳️'}
           </button>
         </div>
         {error && <p className="text-center text-sm text-rust pb-2">{error}</p>}
