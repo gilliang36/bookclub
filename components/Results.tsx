@@ -35,6 +35,11 @@ export default function Results({
               <div className="mt-2"><GoodreadsLink bookId={winner.id} /></div>
             </div>
           </div>
+          {result?.tiebreak && (
+            <p className="mt-4 text-sm text-wood">
+              🤝 It was neck and neck at the end. This one won the tie-breaker: {result.tiebreak}.
+            </p>
+          )}
           <p className="mt-5 text-2xl" aria-hidden>📚 ☕ 🍂</p>
         </section>
       ) : tied.length ? (

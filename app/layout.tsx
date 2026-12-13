@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Fraunces, Nunito } from 'next/font/google'
+import HostCorner from '@/components/HostCorner'
+import { getCurrentRound, getMembers } from '@/lib/data'
 import './globals.css'
 
 const serif = Fraunces({ subsets: ['latin'], variable: '--font-serif', display: 'swap' })
@@ -13,7 +15,18 @@ export const metadata: Metadata = {
 
 export const dynamic = 'force-dynamic'
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+async function currentHost() {
+  try {
+    const [round, members] = await Promise.all([getCurrentRound(), getMembers()])
+    const name = members.find((m) => m.id === round?.host_member_id)?.name ?? null
+    return { name, month: round?.title.replace(' (revote)', '') ?? null }
+  } catch {
+    return { name: null, month: null }
+  }
+}
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const host = await currentHost()
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable}`}>
       <body className="min-h-screen flex flex-col font-sans text-ink">
@@ -31,10 +44,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </nav>
         </header>
         <main className="flex-1 max-w-3xl w-full mx-auto px-4 py-6">{children}</main>
-        <footer className="text-center text-xs text-wood/60 py-6">
-          🕯️ curled up with a good book ·{' '}
-          <Link href="/host" className="underline-offset-2 hover:underline">host corner</Link>
+        <footer className="text-center text-xs text-wood/60 py-6 pb-28">
+          🕯️ curled up with a good book
         </footer>
+        <HostCorner hostName={host.name} month={host.month} />
       </body>
     </html>
   )

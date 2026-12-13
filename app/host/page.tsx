@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import Cover from '@/components/Cover'
+import CozyChair from '@/components/CozyChair'
 import SubmitButton from '@/components/SubmitButton'
 import Results from '@/components/Results'
 import { searchBooks, type BookHit } from '@/lib/books'
@@ -24,7 +25,15 @@ export default async function HostPage({
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
-        <h2 className="font-serif text-3xl font-semibold text-bark">Host corner 🔑</h2>
+        <div className="flex items-center gap-3">
+          <CozyChair className="w-20 h-[72px] shrink-0" />
+          <div>
+            <h2 className="font-serif text-3xl font-semibold text-bark leading-none">The host corner</h2>
+            <p className="text-sm text-wood mt-1">
+              {hostName ? `Welcome in, ${hostName}. Blanket's on the chair.` : 'Welcome in. Blanket\'s on the chair.'}
+            </p>
+          </div>
+        </div>
         <form action={logout}>
           <button className="text-sm text-wood hover:text-rust">Log out</button>
         </form>
