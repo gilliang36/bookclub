@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import Results from '@/components/Results'
-import { getBallots, getBooks, getMembers, getRound } from '@/lib/data'
+import { getBallots, getBooks, getMembers, getRound, getUpcomingMeetings, meetingForRound } from '@/lib/data'
 
 export default async function RoundResults({
   params,
@@ -11,10 +11,11 @@ export default async function RoundResults({
   const { roundId } = await params
   const round = await getRound(roundId)
   if (!round || round.status !== 'closed') notFound()
-  const [books, ballots, members] = await Promise.all([
+  const [books, ballots, members, meetings] = await Promise.all([
     getBooks(round.id),
     getBallots(round.id),
     getMembers(),
+    getUpcomingMeetings(),
   ])
   return (
     <div className="space-y-4">
@@ -27,7 +28,13 @@ export default async function RoundResults({
           </span>
         )}
       </h2>
-      <Results round={round} books={books} members={members} ballots={ballots} />
+      <Results
+        round={round}
+        books={books}
+        members={members}
+        ballots={ballots}
+        meeting={meetingForRound(round, members, meetings)}
+      />
     </div>
   )
 }

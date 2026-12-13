@@ -10,6 +10,7 @@ import {
   getMembers,
   getRounds,
   getUpcomingMeetings,
+  meetingForRound,
 } from '@/lib/data'
 
 export default async function Home({
@@ -58,7 +59,13 @@ export default async function Home({
           {round.title}
           {hostName && <span className="text-wood text-lg"> · {hostName}&apos;s pick</span>}
         </h2>
-        <Results round={round} books={books} members={members} ballots={ballots} />
+        <Results
+          round={round}
+          books={books}
+          members={members}
+          ballots={ballots}
+          meeting={meetingForRound(round, members, meetings)}
+        />
         <div className="pt-4">{comingUp}</div>
       </div>
     )

@@ -1,20 +1,20 @@
 import Cover from './Cover'
 import Synopsis from './Synopsis'
 import GoodreadsLink from './GoodreadsLink'
-import type { Book, Member, Round, Ballot } from '@/lib/data'
+import type { Book, Meeting, Member, Round, Ballot } from '@/lib/data'
 
 export default function Results({
   round,
   books,
   members,
   ballots,
-  showBallots = false,
+  meeting = null,
 }: {
+  meeting?: Meeting | null
   round: Round
   books: Book[]
   members: Member[]
   ballots: Ballot[]
-  showBallots?: boolean
 }) {
   const byId = new Map(books.map((b) => [b.id, b]))
   const result = round.result
@@ -30,7 +30,21 @@ export default function Results({
             <Cover url={winner.cover_url} title={winner.title} className="w-36 h-52 shrink-0 rotate-[-2deg]" />
             <div>
               <h2 className="font-serif text-3xl font-semibold text-bark">{winner.title}</h2>
-              {winner.author && <p className="text-wood mb-3">by {winner.author}</p>}
+              {winner.author && <p className="text-wood">by {winner.author}</p>}
+              {meeting && (
+                <p className="inline-flex items-center gap-2 mt-2 mb-1 rounded-full bg-honey/25 text-bark px-3 py-1 text-sm font-semibold">
+                  📅 Book club:{' '}
+                  {new Date(meeting.starts_at).toLocaleString('en-US', {
+                    weekday: 'long',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: 'numeric',
+                    minute: '2-digit',
+                    timeZone: 'America/Denver',
+                  }).replace(':00', '')}
+                </p>
+              )}
+              <div className="mb-3" />
               <Synopsis text={winner.synopsis} />
               <div className="mt-2"><GoodreadsLink bookId={winner.id} /></div>
             </div>

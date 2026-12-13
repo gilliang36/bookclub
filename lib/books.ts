@@ -56,6 +56,7 @@ export function cleanText(raw: unknown, max = 1800): string | null {
     .replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'")
     .replace(/&amp;/g, '&')
+    .replace(/\*\*|__/g, '')
     // Open Library descriptions often end with a links/source section.
     .replace(/\n-{3,}[\s\S]*$/, '')
     .replace(/\(\[source\]\[\d+\]\)/gi, '')

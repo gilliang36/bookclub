@@ -117,3 +117,10 @@ export async function getUpcomingMeetings(limit = 4): Promise<Meeting[]> {
   // The meetings list is a nice-to-have: never break the page over it.
   return res.error ? [] : (res.data as Meeting[])
 }
+
+/** The upcoming meeting where this round's book gets discussed (matched by host). */
+export function meetingForRound(round: Round, members: Member[], meetings: Meeting[]) {
+  const host = members.find((m) => m.id === round.host_member_id)?.name?.toLowerCase()
+  if (!host) return null
+  return meetings.find((m) => m.host_name?.toLowerCase() === host) ?? null
+}

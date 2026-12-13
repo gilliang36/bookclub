@@ -1,4 +1,6 @@
-export default function Synopsis({ text }: { text: string | null }) {
+export default function Synopsis({ text: raw }: { text: string | null }) {
+  // Some summaries arrive with markdown stars (**like this**); drop them.
+  const text = raw ? raw.replace(/\*\*|__/g, '').trim() : raw
   if (!text) {
     return <p className="text-sm italic text-wood/70">No summary found.</p>
   }
