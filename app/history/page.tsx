@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import Cover from '@/components/Cover'
-import { getBooksByIds, getRounds } from '@/lib/data'
+import { getBooksByIds, getMembers, getRounds } from '@/lib/data'
 
 export default async function History() {
   // Only rounds that picked a book; tied rounds that went to a revote are left out.
@@ -9,6 +9,7 @@ export default async function History() {
     rounds.map((r) => r.winner_book_id).filter(Boolean) as string[]
   )
   const byId = new Map(winners.map((b) => [b.id, b]))
+  const nameOf = new Map((await getMembers()).map((m) => [m.id, m.name]))
 
   return (
     <div>
@@ -28,7 +29,12 @@ export default async function History() {
                     <div className="w-full aspect-[2/3] rounded-md border-2 border-dashed border-[#d3bb94] flex items-center justify-center text-3xl">🤝</div>
                   )}
                   <p className="font-serif text-bark mt-2 leading-tight">{b?.title ?? 'Tie, revoted'}</p>
-                  <p className="text-xs text-wood">{r.title}</p>
+                  <p className="text-xs text-wood">
+                    {r.host_member_id && nameOf.get(r.host_member_id)
+                      ? `${nameOf.get(r.host_member_id)}'s pick · `
+                      : ''}
+                    {r.title}
+                  </p>
                 </Link>
               </li>
             )
