@@ -27,7 +27,7 @@ export default async function RoundResults({
           </span>
         )}
       </h2>
-      <Results round={round} books={books} members={members} ballots={ballots} showBallots />
+      <Results round={round} books={books} members={members} ballots={ballots} />
     </div>
   )
 }

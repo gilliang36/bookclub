@@ -3,8 +3,6 @@ import Synopsis from './Synopsis'
 import GoodreadsLink from './GoodreadsLink'
 import type { Book, Member, Round, Ballot } from '@/lib/data'
 
-const ORD = ['1st', '2nd', '3rd']
-
 export default function Results({
   round,
   books,
@@ -100,31 +98,6 @@ export default function Results({
         </section>
       )}
 
-      {showBallots && ballots.length > 0 && (
-        <section className="card p-5">
-          <h3 className="font-serif text-xl text-bark mb-3">Everyone&apos;s picks</h3>
-          <ul className="grid sm:grid-cols-2 gap-3">
-            {members
-              .filter((m) => ballots.some((b) => b.member_id === m.id))
-              .map((m) => {
-                const ballot = ballots.find((b) => b.member_id === m.id)!
-                return (
-                  <li key={m.id} className="rounded-xl bg-cream/70 p-3">
-                    <p className="font-semibold text-bark">{m.name}</p>
-                    <ol className="text-sm mt-1 space-y-0.5">
-                      {ballot.ranking.map((id, i) => (
-                        <li key={id}>
-                          <span className="text-wood/70 mr-1">{ORD[i]}</span>
-                          {byId.get(id)?.title ?? '—'}
-                        </li>
-                      ))}
-                    </ol>
-                  </li>
-                )
-              })}
-          </ul>
-        </section>
-      )}
     </div>
   )
 }

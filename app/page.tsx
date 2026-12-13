@@ -39,7 +39,7 @@ export default async function Home({
           {round.title}
           {hostName && <span className="text-wood text-lg"> · {hostName}&apos;s pick</span>}
         </h2>
-        <Results round={round} books={books} members={members} ballots={ballots} showBallots />
+        <Results round={round} books={books} members={members} ballots={ballots} />
       </div>
     )
   }
