@@ -13,6 +13,7 @@ export type Round = {
   result: RcvResult | null
   created_at: string
   closed_at: string | null
+  club_year?: number | null
 }
 export type Book = {
   id: string

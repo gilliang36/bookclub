@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import Results from '@/components/Results'
+import { fillMissingCovers } from '@/lib/fillCovers'
 import { getBallots, getBooks, getMembers, getRound, getUpcomingMeetings, meetingForRound } from '@/lib/data'
 
 export default async function RoundResults({
@@ -12,7 +13,7 @@ export default async function RoundResults({
   const round = await getRound(roundId)
   if (!round || round.status !== 'closed') notFound()
   const [books, ballots, members, meetings] = await Promise.all([
-    getBooks(round.id),
+    getBooks(round.id).then(fillMissingCovers),
     getBallots(round.id),
     getMembers(),
     getUpcomingMeetings(),

@@ -1,15 +1,31 @@
 import Link from 'next/link'
 import Cover from '@/components/Cover'
-import { getBooksByIds, getMembers, getRounds } from '@/lib/data'
+import { getBooksByIds, getMembers, getRounds, type Round } from '@/lib/data'
+import { fillMissingCovers } from '@/lib/fillCovers'
+
+// The club year a pick belongs to: set by hand for older picks, otherwise the
+// year it was chosen (in Denver time).
+function yearOf(r: Round): number {
+  if (r.club_year) return r.club_year
+  const d = new Date(r.closed_at ?? r.created_at)
+  return Number(d.toLocaleString('en-US', { year: 'numeric', timeZone: 'America/Denver' }))
+}
 
 export default async function History() {
   // Only rounds that picked a book; tied rounds that went to a revote are left out.
   const rounds = (await getRounds()).filter((r) => r.status === 'closed' && r.winner_book_id)
-  const winners = await getBooksByIds(
-    rounds.map((r) => r.winner_book_id).filter(Boolean) as string[]
+  const winners = await fillMissingCovers(
+    await getBooksByIds(rounds.map((r) => r.winner_book_id).filter(Boolean) as string[])
   )
   const byId = new Map(winners.map((b) => [b.id, b]))
   const nameOf = new Map((await getMembers()).map((m) => [m.id, m.name]))
+
+  // Newest year first; within a year, in the order we read them.
+  const years = new Map<number, Round[]>()
+  for (const r of rounds) years.set(yearOf(r), [...(years.get(yearOf(r)) ?? []), r])
+  const shelves = Array.from(years.entries())
+    .sort((a, b) => b[0] - a[0])
+    .map(([year, rs]) => [year, rs.sort((a, b) => a.created_at.localeCompare(b.created_at))] as const)
 
   return (
     <div>
@@ -17,29 +33,31 @@ export default async function History() {
       {rounds.length === 0 ? (
         <p className="text-wood">Nothing on the shelf yet.</p>
       ) : (
-        <ul className="grid grid-cols-2 sm:grid-cols-4 gap-5">
-          {rounds.map((r) => {
-            const b = r.winner_book_id ? byId.get(r.winner_book_id) : null
-            return (
-              <li key={r.id}>
-                <Link href={`/results/${r.id}`} className="block group">
-                  {b ? (
-                    <Cover url={b.cover_url} title={b.title} className="w-full aspect-[2/3] group-hover:-rotate-2 transition" />
-                  ) : (
-                    <div className="w-full aspect-[2/3] rounded-md border-2 border-dashed border-[#d3bb94] flex items-center justify-center text-3xl">🤝</div>
-                  )}
-                  <p className="font-serif text-bark mt-2 leading-tight">{b?.title ?? 'Tie, revoted'}</p>
-                  <p className="text-xs text-wood">
-                    {r.host_member_id && nameOf.get(r.host_member_id)
-                      ? `${nameOf.get(r.host_member_id)}'s pick · `
-                      : ''}
-                    {r.title}
-                  </p>
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
+        <div className="space-y-8">
+          {shelves.map(([year, rs]) => (
+            <section key={year}>
+              <h3 className="font-serif text-2xl text-bark mb-3 border-b-2 border-[#d3bb94]/60 pb-1">{year}</h3>
+              <ul className="grid grid-cols-2 sm:grid-cols-4 gap-5">
+                {rs.map((r) => {
+                  const b = r.winner_book_id ? byId.get(r.winner_book_id) : null
+                  const host = r.host_member_id ? nameOf.get(r.host_member_id) : null
+                  const label = [host ? `${host}'s pick` : null, r.title !== String(year) ? r.title : null]
+                    .filter(Boolean)
+                    .join(' · ')
+                  return (
+                    <li key={r.id}>
+                      <Link href={`/results/${r.id}`} className="block group">
+                        <Cover url={b?.cover_url ?? null} title={b?.title ?? ''} className="w-full aspect-[2/3] group-hover:-rotate-2 transition" />
+                        <p className="font-serif text-bark mt-2 leading-tight">{b?.title}</p>
+                        <p className="text-xs text-wood">{label}</p>
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+          ))}
+        </div>
       )}
     </div>
   )

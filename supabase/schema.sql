@@ -77,3 +77,6 @@ create table if not exists bc_meetings (
   updated_at timestamptz not null default now()
 );
 alter table bc_meetings enable row level security;
+
+-- Which club year a pick belongs to (used to group Past picks).
+alter table bc_rounds add column if not exists club_year int;
