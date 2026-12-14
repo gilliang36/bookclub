@@ -1,4 +1,4 @@
-import type { Book, Meeting, Member, Round } from '@/lib/data'
+import { meetingForRound, type Book, type Meeting, type Member, type Round } from '@/lib/data'
 
 const TZ = 'America/Denver'
 
@@ -15,16 +15,13 @@ export default function ComingUp({
   winners: Book[]
 }) {
   if (!meetings.length) return null
-  const nameOf = new Map(members.map((m) => [m.id, m.name]))
   const bookOf = new Map(winners.map((b) => [b.id, b]))
 
-  // The book for a meeting is the latest winner from that host's rounds.
-  function bookFor(host: string | null) {
-    if (!host) return null
+  // A meeting's book is the pick voted on just before it (same rule as the
+  // winner card), so older picks by the same host never show up here.
+  function bookFor(m: Meeting) {
     const r = rounds.find(
-      (x) =>
-        x.winner_book_id &&
-        nameOf.get(x.host_member_id ?? '')?.toLowerCase() === host.toLowerCase()
+      (x) => x.winner_book_id && meetingForRound(x, members, meetings)?.id === m.id
     )
     return r ? bookOf.get(r.winner_book_id!) ?? null : null
   }
@@ -43,7 +40,7 @@ export default function ComingUp({
             minute: '2-digit',
             timeZone: TZ,
           })
-          const book = bookFor(m.host_name)
+          const book = bookFor(m)
           return (
             <li
               key={m.id}
