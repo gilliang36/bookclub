@@ -132,3 +132,24 @@ export function meetingForRound(round: Round, members: Member[], meetings: Meeti
   }
   return meetings.find((m) => m.host_name?.toLowerCase() === host && soon(m)) ?? null
 }
+
+export type Rating = { book_id: string; member_id: string; stars: number }
+
+export async function getRatings(bookIds: string[]): Promise<Rating[]> {
+  if (!bookIds.length) return []
+  const db = getSupabaseAdmin()
+  const { data, error } = await db.from('bc_ratings').select('book_id, member_id, stars').in('book_id', bookIds)
+  return error ? [] : (data as Rating[])
+}
+
+/** Average stars per book, rounded to one decimal. */
+export function averageRatings(ratings: Rating[]) {
+  const by = new Map<string, number[]>()
+  for (const r of ratings) by.set(r.book_id, [...(by.get(r.book_id) ?? []), r.stars])
+  return new Map(
+    Array.from(by.entries()).map(([id, s]) => [
+      id,
+      { avg: Math.round((s.reduce((a, b) => a + b, 0) / s.length) * 10) / 10, count: s.length },
+    ])
+  )
+}

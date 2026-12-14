@@ -80,3 +80,13 @@ alter table bc_meetings enable row level security;
 
 -- Which club year a pick belongs to (used to group Past picks).
 alter table bc_rounds add column if not exists club_year int;
+
+-- Star ratings (1–5) for past reads; only averages are shown.
+create table if not exists bc_ratings (
+  book_id uuid not null references bc_books(id) on delete cascade,
+  member_id uuid not null references bc_members(id) on delete cascade,
+  stars smallint not null check (stars between 1 and 5),
+  updated_at timestamptz not null default now(),
+  primary key (book_id, member_id)
+);
+alter table bc_ratings enable row level security;

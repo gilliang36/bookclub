@@ -2,6 +2,8 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import Results from '@/components/Results'
 import { fillMissingCovers } from '@/lib/fillCovers'
+import RateBook from '@/components/RateBook'
+import { averageRatings, getRatings } from '@/lib/data'
 import { getBallots, getBooks, getMembers, getRound, getUpcomingMeetings, meetingForRound } from '@/lib/data'
 
 export default async function RoundResults({
@@ -18,6 +20,7 @@ export default async function RoundResults({
     getMembers(),
     getUpcomingMeetings(),
   ])
+  const ratings = round.winner_book_id ? await getRatings([round.winner_book_id]) : []
   return (
     <div className="space-y-4">
       <Link href="/history" className="text-sm text-wood hover:text-rust">← past picks</Link>
@@ -36,6 +39,14 @@ export default async function RoundResults({
         ballots={ballots}
         meeting={meetingForRound(round, members, meetings)}
       />
+      {round.winner_book_id && (
+        <RateBook
+          bookId={round.winner_book_id}
+          members={members}
+          ratedBy={ratings.map((r) => r.member_id)}
+          average={averageRatings(ratings).get(round.winner_book_id) ?? null}
+        />
+      )}
     </div>
   )
 }

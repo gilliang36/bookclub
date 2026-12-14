@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Cover from '@/components/Cover'
-import { getBooksByIds, getMembers, getRounds, type Round } from '@/lib/data'
+import { averageRatings, getBooksByIds, getMembers, getRatings, getRounds, type Round } from '@/lib/data'
+import { Stars } from '@/components/RateBook'
 import { fillMissingCovers } from '@/lib/fillCovers'
 
 // The club year a pick belongs to: set by hand for older picks, otherwise the
@@ -18,6 +19,7 @@ export default async function History() {
     await getBooksByIds(rounds.map((r) => r.winner_book_id).filter(Boolean) as string[])
   )
   const byId = new Map(winners.map((b) => [b.id, b]))
+  const avgOf = averageRatings(await getRatings(winners.map((b) => b.id)))
   const nameOf = new Map((await getMembers()).map((m) => [m.id, m.name]))
 
   // Newest year first; within a year, in the order we read them.
@@ -49,6 +51,11 @@ export default async function History() {
                         <Cover url={b?.cover_url ?? null} title={b?.title ?? ''} className="w-full aspect-[2/3] group-hover:-rotate-2 transition" />
                         <p className="font-serif text-bark mt-2 leading-tight">{b?.title}</p>
                         <p className="text-xs text-wood">{label}</p>
+                        {b && avgOf.get(b.id) && (
+                          <p className="text-xs text-wood mt-0.5 flex items-center gap-1">
+                            <Stars value={avgOf.get(b.id)!.avg} /> {avgOf.get(b.id)!.avg.toFixed(1)}
+                          </p>
+                        )}
                       </Link>
                     </li>
                   )
