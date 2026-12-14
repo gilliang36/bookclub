@@ -5,7 +5,7 @@ import { getSupabaseAdmin } from '@/lib/supabase'
 import { getMembers } from '@/lib/data'
 
 export async function rateBook(bookId: string, memberId: string, stars: number) {
-  if (!Number.isInteger(stars) || stars < 1 || stars > 5) return { error: 'Pick 1 to 5 stars.' }
+  if (!Number.isInteger(stars * 2) || stars < 0.5 || stars > 5) return { error: 'Pick ½ to 5 stars.' }
   const members = await getMembers()
   if (!members.some((m) => m.id === memberId)) return { error: 'Unknown reader.' }
   const db = getSupabaseAdmin()

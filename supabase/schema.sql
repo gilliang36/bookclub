@@ -85,7 +85,7 @@ alter table bc_rounds add column if not exists club_year int;
 create table if not exists bc_ratings (
   book_id uuid not null references bc_books(id) on delete cascade,
   member_id uuid not null references bc_members(id) on delete cascade,
-  stars smallint not null check (stars between 1 and 5),
+  stars numeric(2,1) not null check (stars between 0.5 and 5 and stars * 2 = floor(stars * 2)),
   updated_at timestamptz not null default now(),
   primary key (book_id, member_id)
 );

@@ -139,7 +139,7 @@ export async function getRatings(bookIds: string[]): Promise<Rating[]> {
   if (!bookIds.length) return []
   const db = getSupabaseAdmin()
   const { data, error } = await db.from('bc_ratings').select('book_id, member_id, stars').in('book_id', bookIds)
-  return error ? [] : (data as Rating[])
+  return error ? [] : (data as Rating[]).map((r) => ({ ...r, stars: Number(r.stars) }))
 }
 
 /** Average stars per book, rounded to one decimal. */

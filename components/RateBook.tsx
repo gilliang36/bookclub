@@ -82,20 +82,37 @@ export default function RateBook({
       ) : (
         <div>
           <div className="flex justify-center gap-1" onMouseLeave={() => setHover(0)}>
-            {[1, 2, 3, 4, 5].map((n) => (
-              <button
-                key={n}
-                type="button"
-                disabled={pending}
-                onMouseEnter={() => setHover(n)}
-                onClick={() => rate(n)}
-                className={`text-4xl leading-none p-1 transition ${n <= hover ? 'text-honey scale-110' : 'text-[#e3d3b6]'}`}
-                aria-label={`${n} star${n > 1 ? 's' : ''}`}
-              >
-                ★
-              </button>
-            ))}
+            {[1, 2, 3, 4, 5].map((n) => {
+              const fill = hover >= n ? 100 : hover >= n - 0.5 ? 50 : 0
+              return (
+                <span key={n} className="relative inline-block text-4xl leading-none p-1 select-none">
+                  <span className="relative inline-block">
+                    <span className="text-[#e3d3b6]">★</span>
+                    <span
+                      className="absolute inset-y-0 left-0 overflow-hidden text-honey"
+                      style={{ width: `${fill}%` }}
+                      aria-hidden
+                    >
+                      ★
+                    </span>
+                  </span>
+                  {/* Left half of the star is a half star, right half a whole star. */}
+                  {[n - 0.5, n].map((v, i) => (
+                    <button
+                      key={v}
+                      type="button"
+                      disabled={pending}
+                      onMouseEnter={() => setHover(v)}
+                      onClick={() => rate(v)}
+                      className={`absolute top-0 bottom-0 w-1/2 ${i === 0 ? 'left-0' : 'right-0'}`}
+                      aria-label={`${v} stars`}
+                    />
+                  ))}
+                </span>
+              )
+            })}
           </div>
+          <p className="text-xs text-wood/70 mt-1">Tap the left side of a star for a half.</p>
           <button type="button" onClick={() => setWho(null)} className="text-xs text-wood mt-2 hover:text-rust">
             ← not me
           </button>
