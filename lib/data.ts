@@ -123,5 +123,12 @@ export async function getUpcomingMeetings(limit = 4): Promise<Meeting[]> {
 export function meetingForRound(round: Round, members: Member[], meetings: Meeting[]) {
   const host = members.find((m) => m.id === round.host_member_id)?.name?.toLowerCase()
   if (!host) return null
-  return meetings.find((m) => m.host_name?.toLowerCase() === host) ?? null
+  // Only the meeting that follows this pick (within ~2 months), so older picks
+  // by the same host don't borrow a future date.
+  const picked = new Date(round.closed_at ?? round.created_at).getTime()
+  const soon = (m: Meeting) => {
+    const t = new Date(m.starts_at).getTime()
+    return t >= picked - 86400000 && t - picked <= 75 * 86400000
+  }
+  return meetings.find((m) => m.host_name?.toLowerCase() === host && soon(m)) ?? null
 }

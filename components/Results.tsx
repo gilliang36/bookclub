@@ -25,7 +25,9 @@ export default function Results({
     <div className="space-y-6">
       {winner ? (
         <section className="card p-5 sm:p-6 text-center relative overflow-hidden">
-          <p className="text-xs uppercase tracking-[.25em] text-wood/70">Our next read is</p>
+          <p className="text-xs uppercase tracking-[.25em] text-wood/70">
+            {meeting || round.club_year == null ? 'Our next read is' : 'We read'}
+          </p>
           <div className="flex flex-col sm:flex-row items-center gap-5 mt-4 text-left">
             <Cover url={winner.cover_url} title={winner.title} className="w-36 h-52 shrink-0 rotate-[-2deg]" />
             <div>
