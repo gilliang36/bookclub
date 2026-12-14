@@ -60,6 +60,7 @@ export default async function Home({
           {hostName && <span className="text-wood text-lg"> · {hostName}&apos;s pick</span>}
         </h2>
         <Results
+          current
           round={round}
           books={books}
           members={members}

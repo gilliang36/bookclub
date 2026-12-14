@@ -9,7 +9,9 @@ export default function Results({
   members,
   ballots,
   meeting = null,
+  current = false,
 }: {
+  current?: boolean
   meeting?: Meeting | null
   round: Round
   books: Book[]
@@ -26,7 +28,7 @@ export default function Results({
       {winner ? (
         <section className="card p-5 sm:p-6 text-center relative overflow-hidden">
           <p className="text-xs uppercase tracking-[.25em] text-wood/70">
-            {meeting || round.club_year == null ? 'Our next read is' : 'We read'}
+            {meeting || current ? 'Our next read is' : 'We read'}
           </p>
           <div className="flex flex-col sm:flex-row items-center gap-5 mt-4 text-left">
             <Cover url={winner.cover_url} title={winner.title} className="w-36 h-52 shrink-0 rotate-[-2deg]" />
