@@ -34,9 +34,8 @@ export default async function History() {
         <p className="text-wood">Nothing on the shelf yet.</p>
       ) : (
         <div className="space-y-8">
-          {shelves.map(([year, rs]) => (
-            <section key={year}>
-              <h3 className="font-serif text-2xl text-bark mb-3 border-b-2 border-[#d3bb94]/60 pb-1">{year}</h3>
+          {shelves.map(([year, rs], i) => {
+            const grid = (
               <ul className="grid grid-cols-2 sm:grid-cols-4 gap-5">
                 {rs.map((r) => {
                   const b = r.winner_book_id ? byId.get(r.winner_book_id) : null
@@ -55,8 +54,25 @@ export default async function History() {
                   )
                 })}
               </ul>
-            </section>
-          ))}
+            )
+            const heading = 'font-serif text-2xl text-bark mb-3 border-b-2 border-[#d3bb94]/60 pb-1'
+            // The newest year stays open; older years fold away behind a little arrow.
+            return i === 0 ? (
+              <section key={year}>
+                <h3 className={heading}>{year}</h3>
+                {grid}
+              </section>
+            ) : (
+              <details key={year} className="group/year">
+                <summary className={`${heading} cursor-pointer list-none flex items-center gap-2 [&::-webkit-details-marker]:hidden`}>
+                  <span className="text-base text-wood transition-transform group-open/year:rotate-90">▶</span>
+                  {year}
+                  <span className="text-sm text-wood/70 font-sans">({rs.length} books)</span>
+                </summary>
+                {grid}
+              </details>
+            )
+          })}
         </div>
       )}
     </div>
