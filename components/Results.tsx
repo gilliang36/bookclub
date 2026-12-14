@@ -76,28 +76,29 @@ export default function Results({
       )}
 
       {result && result.rounds.length > 0 && (
-        <section className="card p-5">
-          <h3 className="font-serif text-xl text-bark mb-1">How the count went</h3>
-          <p className="text-xs text-wood/80 mb-4">
+        <details className="text-center">
+          <summary className="text-xs text-wood/80 cursor-pointer hover:text-rust list-none">How the vote went ▾</summary>
+          <div className="card p-4 mt-2 text-left max-w-md mx-auto">
+          <p className="text-wood/80 mb-3 text-xs">
             Each round, everyone&apos;s vote goes to their top book still standing. Last place
             is set aside until one book has more than half.
           </p>
-          <ol className="space-y-5">
+          <ol className="space-y-3 text-xs">
             {result.rounds.map((r, i) => {
               const total = Object.values(r.counts).reduce((a, b) => a + b, 0) || 1
               const rows = Object.entries(r.counts).sort((a, b) => b[1] - a[1])
               return (
                 <li key={i}>
-                  <p className="text-sm font-semibold text-wood mb-2">Round {i + 1}</p>
+                  <p className="font-semibold text-wood mb-1">Round {i + 1}</p>
                   <ul className="space-y-1.5">
                     {rows.map(([id, n]) => {
                       const out = r.eliminated.includes(id)
                       return (
-                        <li key={id} className="flex items-center gap-3 text-sm">
-                          <span className={`w-40 sm:w-56 truncate ${out ? 'line-through text-wood/50' : ''}`}>
+                        <li key={id} className="flex items-center gap-2">
+                          <span className={`w-28 sm:w-40 truncate ${out ? 'line-through text-wood/50' : ''}`}>
                             {byId.get(id)?.title ?? 'Removed book'}
                           </span>
-                          <span className="flex-1 h-3 rounded-full bg-cream overflow-hidden">
+                          <span className="flex-1 h-2 rounded-full bg-cream overflow-hidden">
                             <span
                               className={`block h-full rounded-full ${
                                 id === round.winner_book_id && i === result.rounds.length - 1
@@ -118,7 +119,8 @@ export default function Results({
               )
             })}
           </ol>
-        </section>
+          </div>
+        </details>
       )}
 
     </div>
